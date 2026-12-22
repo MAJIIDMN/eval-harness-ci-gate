@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Marlin docs assistant answer",
+  "type": "object",
+  "required": ["answer", "citations", "abstained", "passages"],
+  "properties": {
+    "answer": {"type": "string", "minLength": 1},
+    "citations": {"type": "array", "items": {"type": "string"}},
+    "abstained": {"type": "boolean"},
+    "passages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "quote"],
+        "properties": {"source": {"type": "string"}, "quote": {"type": "string"}}
+      }
+    }
+  }
+}

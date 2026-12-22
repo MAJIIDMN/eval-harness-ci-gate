@@ -1,0 +1,18 @@
+# Offline eval of the Marlin docs assistant (configs/app.yaml): no API key, no network.
+name: rag
+description: Marlin docs assistant on the full 64-item eval set, offline heuristic judge.
+plugins: [gatedrag.scorers]
+dataset: {impl: jsonl, path: evals/datasets/marlin.jsonl, split: full}
+target: {impl: python, path: "gatedrag.app:answer", kwargs: {config: configs/app.yaml}}
+scorers:
+  - {impl: contains}
+  - {impl: citation_present}
+  - {impl: abstain}
+  - {impl: json_schema, name: json_valid, schema_path: evals/schemas/answer.schema.json}
+  - {impl: faithfulness}
+  - {impl: latency}
+  - {impl: cost}
+judge: {impl: heuristic}
+cache: {impl: json_dir, path: .evalkit_cache}
+stats: {confidence: 0.95, resamples: 2000, permutations: 5000, seed: 0}
+output_dir: runs

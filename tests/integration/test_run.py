@@ -1,0 +1,45 @@
+"""`evals run` end to end on the smoke split, through the public CLI."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+METRICS = {
+    "contains",
+    "citation_present",
+    "abstain",
+    "json_valid",
+    "faithfulness",
+    "latency",
+    "cost",
+    "judge_correctness",
+}
+
+
+def evals(*args: str) -> subprocess.CompletedProcess:
+    cli = Path(sys.executable).with_name("evals")
+    return subprocess.run([str(cli), *args], capture_output=True, text=True, check=False)
+
+
+def test_run_writes_results_and_summary(tmp_path):
+    proc = evals(
+        "run",
+        "--config",
+        "configs/rag.yaml",
+        "--output-dir",
+        str(tmp_path),
+        "-o",
+        "dataset.split=smoke",
+        "-o",
+        "cache.impl=none",
+    )
+    assert proc.returncode == 0, proc.stderr
+    run = json.loads((tmp_path / "rag" / "results.json").read_text())
+    assert set(run["metrics"]) == METRICS
+    assert run["dataset_split"] == "smoke"
+    assert len(run["examples"]) == 26
+    assert (tmp_path / "rag" / "summary.md").read_text().startswith("## evalkit run: rag")
+    # The baseline app is good but not perfect; these floors catch a broken setup, not tuning.
+    assert run["metrics"]["abstain"]["mean"] >= 0.9
+    assert run["metrics"]["json_valid"]["mean"] == 1.0

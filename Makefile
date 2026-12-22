@@ -3,7 +3,7 @@ unexport PYTHONPATH
 # --no-sync: keep what `make setup` installed.
 RUN := uv run --no-sync
 
-.PHONY: setup hooks test lint format clean
+.PHONY: setup hooks test lint format eval eval-smoke clean
 
 setup:            ## project + evalkit[llm] + ragkit + dev tools
 	uv sync --frozen
@@ -21,6 +21,12 @@ lint:
 format:
 	$(RUN) ruff check --fix src tests
 	$(RUN) ruff format src tests
+
+eval:             ## full eval set -> runs/rag/results.json, summary.md, report.html
+	$(RUN) evals run --config configs/rag.yaml
+
+eval-smoke:       ## smoke split only (26 rows) -> runs/rag_smoke/
+	$(RUN) evals run --config configs/rag.yaml -o dataset.split=smoke -o name=rag_smoke
 
 clean:            ## remove run outputs, caches and the ragkit index
 	rm -rf runs .evalkit_cache .evalkit-gate .ragkit

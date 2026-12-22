@@ -10,6 +10,10 @@ dependencies = [
     "ragkit",
 ]
 
+[project.scripts]
+# The guideline's CLI name; it is evalkit's CLI with this project's plugins on the path.
+evals = "evalkit.cli:app"
+
 [dependency-groups]
 dev = [
     "pre-commit>=4.0",
