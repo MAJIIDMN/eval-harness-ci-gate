@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+artifacts/
+runs/
+.evalkit_cache/
+.evalkit-gate/
+.evalkit-action/
+.ragkit/
+data/raw/
+.DS_Store
