@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from tests.conftest import smoke_rows
+
 METRICS = {
     "contains",
     "citation_present",
@@ -38,7 +40,7 @@ def test_run_writes_results_and_summary(tmp_path):
     run = json.loads((tmp_path / "rag" / "results.json").read_text())
     assert set(run["metrics"]) == METRICS
     assert run["dataset_split"] == "smoke"
-    assert len(run["examples"]) == 26
+    assert len(run["examples"]) == smoke_rows()
     assert (tmp_path / "rag" / "summary.md").read_text().startswith("## evalkit run: rag")
     # The baseline app is good but not perfect; these floors catch a broken setup, not tuning.
     assert run["metrics"]["abstain"]["mean"] >= 0.9
@@ -64,7 +66,7 @@ def test_editing_the_app_config_reruns_the_app_instead_of_replaying_the_cache(tm
         return int(proc.stdout.split(" examples (")[1].split(" from cache")[0])
 
     assert cached() == 0
-    assert cached() == 26
+    assert cached() == smoke_rows()
     app = tmp_path / "configs/app.yaml"
     app.write_text(app.read_text().replace("context_size: 5", "context_size: 4"))
     assert cached() == 0

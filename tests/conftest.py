@@ -27,3 +27,11 @@ def app_config(tmp_path):
         return str(path)
 
     return make
+
+
+def smoke_rows() -> int:
+    """Rows tagged smoke in the eval set; the integration tests run that split."""
+    import json
+
+    lines = (ROOT / "evals/datasets/marlin.jsonl").read_text().splitlines()
+    return sum("smoke" in json.loads(line)["tags"] for line in lines if line.strip())

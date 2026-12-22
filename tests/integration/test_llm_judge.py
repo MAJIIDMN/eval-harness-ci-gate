@@ -9,6 +9,8 @@ import pytest
 from evalkit.config import load_config
 from evalkit.runner import run_eval
 
+from tests.conftest import smoke_rows
+
 
 class Stub(BaseHTTPRequestHandler):
     calls: list[str] = []
@@ -59,7 +61,7 @@ def test_rubric_judges_grade_every_answer_once_then_replay_from_cache(stub_url, 
 
     Stub.calls.clear()
     run = run_eval(cfg)
-    assert len(Stub.calls) == 2 * 26
+    assert len(Stub.calls) == 2 * smoke_rows()
     assert run.metrics["judge_llm_correctness"].mean == pytest.approx(0.75)
     assert run.metrics["judge_llm_faithfulness"].mean == 1.0
     assert "judge_correctness" in run.metrics  # the offline judge still runs
