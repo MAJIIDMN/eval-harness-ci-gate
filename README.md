@@ -288,7 +288,7 @@ tests/            unit tests and integration/ (CLI run, gate, LLM judge with a s
 ## Development
 
 ```bash
-make lint test    # ruff check + format check, pytest (30 passed)
+make lint test    # ruff check + format check, pytest (29 passed)
 make format
 make hooks        # pre-commit
 ```
