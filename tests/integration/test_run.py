@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from tests.conftest import smoke_rows
+from tests.conftest import APP, smoke_rows
 
 METRICS = {
     "contains",
