@@ -3,7 +3,12 @@ name: rag
 description: Marlin docs assistant on the full 64-item eval set, offline heuristic judge.
 plugins: [gatedrag.scorers]
 dataset: {impl: jsonl, path: evals/datasets/marlin.jsonl, split: full}
-target: {impl: python, path: "gatedrag.app:answer", kwargs: {config: configs/app.yaml}}
+target:
+  impl: python
+  path: "gatedrag.app:answer"
+  kwargs: {config: configs/app.yaml}
+  # The app code, its config and the docs it answers from: editing any of them re-runs the app.
+  fingerprint: ["src/gatedrag/**/*.py", "configs/app.yaml", "data/corpus/*.md"]
 scorers:
   - {impl: contains}
   - {impl: citation_present}

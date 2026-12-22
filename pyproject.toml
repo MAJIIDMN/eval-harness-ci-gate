@@ -41,5 +41,5 @@ testpaths = ["tests"]
 addopts = "-q"
 
 [tool.uv.sources]
-evalkit = { git = "ssh://git@github.com/MAJIIDMN/evalkit.git", tag = "v0.1.0" }
+evalkit = { git = "ssh://git@github.com/MAJIIDMN/evalkit.git", tag = "v0.1.1" }
 ragkit = { git = "https://github.com/MAJIIDMN/ragkit.git", tag = "v0.2.0" }

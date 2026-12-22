@@ -43,3 +43,28 @@ def test_run_writes_results_and_summary(tmp_path):
     # The baseline app is good but not perfect; these floors catch a broken setup, not tuning.
     assert run["metrics"]["abstain"]["mean"] >= 0.9
     assert run["metrics"]["json_valid"]["mean"] == 1.0
+
+
+def test_editing_the_app_config_reruns_the_app_instead_of_replaying_the_cache(tmp_path):
+    import shutil
+
+    for d in ("configs", "src", "data", "evals"):
+        shutil.copytree(d, tmp_path / d)
+    args = ("run", "--config", "configs/rag.yaml", "-o", "dataset.split=smoke")
+
+    def cached() -> int:
+        proc = subprocess.run(
+            [str(Path(sys.executable).with_name("evals")), *args],
+            capture_output=True,
+            text=True,
+            check=True,
+            cwd=tmp_path,
+            env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(tmp_path / "src")},
+        )
+        return int(proc.stdout.split(" examples (")[1].split(" from cache")[0])
+
+    assert cached() == 0
+    assert cached() == 26
+    app = tmp_path / "configs/app.yaml"
+    app.write_text(app.read_text().replace("context_size: 5", "context_size: 4"))
+    assert cached() == 0
