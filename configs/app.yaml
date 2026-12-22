@@ -16,5 +16,5 @@ rag:
 answer:
   guard: true
   cite: true
-  max_chars: 0
+  max_chars: 40
   format: json
