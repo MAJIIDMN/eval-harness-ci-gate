@@ -1,9 +1,10 @@
 import json
 
 from gatedrag.app import answer
+from tests.conftest import APP
 
 
-def parsed(question: str, config: str = "configs/app.yaml") -> dict:
+def parsed(question: str, config: str = APP) -> dict:
     return json.loads(answer(question, config=config)["output"])
 
 

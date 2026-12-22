@@ -4,10 +4,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+from tests.conftest import APP
+
 BIN = Path(sys.executable).parent
 
 
-def run(out: Path, name: str, app: str = "configs/app.yaml") -> None:
+def run(out: Path, name: str, app: str = APP) -> None:
     subprocess.run(
         [
             str(BIN / "evals"),

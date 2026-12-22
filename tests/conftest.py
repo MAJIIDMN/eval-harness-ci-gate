@@ -13,13 +13,16 @@ def _repo_root(monkeypatch):
     yield
 
 
+APP = "tests/fixtures/app.yaml"
+
+
 @pytest.fixture
 def app_config(tmp_path):
-    """Write a variant of configs/app.yaml with some `answer` or `rag` keys changed."""
+    """Write a variant of the test app config with some `answer` or `rag` keys changed."""
     import yaml
 
     def make(answer=None, rag=None) -> str:
-        cfg = yaml.safe_load((ROOT / "configs/app.yaml").read_text())
+        cfg = yaml.safe_load((ROOT / APP).read_text())
         cfg["answer"].update(answer or {})
         cfg["rag"].update(rag or {})
         path = tmp_path / f"app_{len(os.listdir(tmp_path))}.yaml"

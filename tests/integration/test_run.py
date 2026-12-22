@@ -68,5 +68,5 @@ def test_editing_the_app_config_reruns_the_app_instead_of_replaying_the_cache(tm
     assert cached() == 0
     assert cached() == smoke_rows()
     app = tmp_path / "configs/app.yaml"
-    app.write_text(app.read_text().replace("context_size: 5", "context_size: 4"))
+    app.write_text(app.read_text() + "# any byte change counts\n")
     assert cached() == 0
