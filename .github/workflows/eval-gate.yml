@@ -1,0 +1,73 @@
+# On every PR that touches the app, its data or its evals: evaluate the PR's base commit and its
+# head with configs/rag.yaml, gate the pair with the base commit's configs/gate.yaml, post or
+# update one comment with the comparison table, and fail the check on a quality regression.
+name: eval-gate
+
+on:
+  pull_request:
+    paths: ["src/**", "configs/**", "data/**", "evals/**", "pyproject.toml", "uv.lock"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    # Fork PRs get no secrets and a read-only token: never run the steps that use them.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      # evalkit is private: this deploy key lets uv fetch it and lets us check out its action.
+      - uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.EVALKIT_DEPLOY_KEY }}
+      - name: Read the pinned evalkit tag
+        id: pin
+        run: echo "tag=$(sed -n 's/^evalkit = {.*tag = "\(v[0-9.]*\)".*/\1/p' pyproject.toml)" >> "$GITHUB_OUTPUT"
+      - name: Check out the evalkit action at that tag
+        uses: actions/checkout@v5
+        with:
+          repository: MAJIIDMN/evalkit
+          ref: ${{ steps.pin.outputs.tag }}
+          ssh-key: ${{ secrets.EVALKIT_DEPLOY_KEY }}
+          path: .evalkit-action
+          persist-credentials: false
+      - name: Evaluate base and head, gate, comment
+        id: gate
+        uses: ./.evalkit-action
+        with:
+          config: configs/rag.yaml
+          gate-config: configs/gate.yaml
+      - name: Job summary
+        if: always() && steps.gate.outputs.comment-path != ''
+        run: cat "${{ steps.gate.outputs.comment-path }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the runs and the comment
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-gate
+          path: |
+            .evalkit-gate/runs/*/results.json
+            .evalkit-gate/runs/*/report.html
+            .evalkit-gate/comment.md
+          if-no-files-found: ignore
+
+  fork:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - run: >
+          echo "::notice::The eval gate needs the evalkit deploy key, which fork PRs do not get.
+          A maintainer can push this branch to the repository to run the gate."
