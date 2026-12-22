@@ -35,6 +35,8 @@ def test_run_writes_results_and_summary(tmp_path):
         "dataset.split=smoke",
         "-o",
         "cache.impl=none",
+        "-o",
+        f"target.kwargs.config={APP}",
     )
     assert proc.returncode == 0, proc.stderr
     run = json.loads((tmp_path / "rag" / "results.json").read_text())
