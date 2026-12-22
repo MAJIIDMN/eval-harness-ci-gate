@@ -162,11 +162,11 @@ flowchart LR
 
 ## Quick start
 
-You need Python 3.11+, [uv](https://docs.astral.sh/uv/), make, and SSH access to the private
-evalkit repository (it is installed from `git@github.com:MAJIIDMN/evalkit.git`).
+You need Python 3.11+, [uv](https://docs.astral.sh/uv/) and make. uv installs evalkit and ragkit
+from their GitHub tags.
 
 ```bash
-git clone git@github.com:MAJIIDMN/eval-harness-ci-gate.git && cd eval-harness-ci-gate
+git clone https://github.com/MAJIIDMN/eval-harness-ci-gate.git && cd eval-harness-ci-gate
 make setup     # uv sync --frozen: evalkit, ragkit, dev tools
 make eval      # 102 questions -> runs/rag/results.json, summary.md, report.html
 ```
@@ -224,9 +224,8 @@ uv run evals report runs/rag --format html --out rag.html
 The LLM judges read the API key from the variable named in `api_key_env` (default
 `OPENAI_API_KEY`). The offline gate needs no key.
 
-To use the gate in GitHub Actions, the repository needs one secret, `EVALKIT_DEPLOY_KEY`: the
-private half of a read-only deploy key on the evalkit repository. Both workflows load it with
-`webfactory/ssh-agent` right after checkout.
+The GitHub Actions workflows need no secrets: the gate job posts its comment with the default
+`GITHUB_TOKEN`.
 
 ## Data
 
@@ -310,10 +309,10 @@ its data or its evals.
   `[tool.uv.sources]`. Two gaps this project hit were fixed in evalkit itself and released as
   v0.1.1: several judges per run (correctness and faithfulness), and a python-target
   `fingerprint` that hashes the app's files into the cache key.
-- **Private action, no secrets for forks.** evalkit is private, so `uses: MAJIIDMN/evalkit@tag`
-  would need an access setting on that repository. The workflow instead checks out evalkit at the
-  pinned tag with the deploy key and runs it as a local action. Every job that reads the key is
-  skipped for fork PRs; a separate job tells fork authors why.
+- **One pin for the app and the action.** The workflow reads the evalkit tag from
+  `pyproject.toml`, checks out evalkit at that tag and runs its action as a local action, so the
+  gate and the installed package cannot drift apart. No job reads a secret, so fork PRs run the
+  gate too; their token is read-only, and the action skips the comment.
 - **Offline by default.** The PR gate uses the heuristic judge and deterministic metrics, so it
   needs no key and costs nothing. The LLM judges are one config away.
 - **Tests and evals do different jobs.** Unit tests pin their own app config and check the code;
@@ -334,8 +333,9 @@ its data or its evals.
   kappa 0.410 on its own toy data; use and calibrate the LLM judges before trusting judge scores.
 - The faithfulness scorer is lexical: it checks that answer tokens appear in cited passages, not
   that the passage entails the claim.
-- CI results, CI time per PR and a real PR comment screenshot are pending: they need the
-  `EVALKIT_DEPLOY_KEY` secret and a run on GitHub.
+- The gate has run on GitHub only for the two demo PRs: [#1](https://github.com/MAJIIDMN/eval-harness-ci-gate/pull/1)
+  fails on the citation regression and [#2](https://github.com/MAJIIDMN/eval-harness-ci-gate/pull/2)
+  passes. CI time per PR is not measured yet.
 
 ## Roadmap
 

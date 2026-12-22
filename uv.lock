@@ -113,7 +113,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "evalkit", extras = ["llm"], git = "ssh://git@github.com/MAJIIDMN/evalkit.git?tag=v0.1.1" },
+    { name = "evalkit", extras = ["llm"], git = "https://github.com/MAJIIDMN/evalkit.git?tag=v0.1.1" },
     { name = "ragkit", git = "https://github.com/MAJIIDMN/ragkit.git?tag=v0.2.0" },
 ]
 
@@ -127,7 +127,7 @@ dev = [
 [[package]]
 name = "evalkit"
 version = "0.1.1"
-source = { git = "ssh://git@github.com/MAJIIDMN/evalkit.git?tag=v0.1.1#a9bd84dfbdc0cc5a42d6b9a2aa60d63dbc80e1f1" }
+source = { git = "https://github.com/MAJIIDMN/evalkit.git?tag=v0.1.1#a9bd84dfbdc0cc5a42d6b9a2aa60d63dbc80e1f1" }
 dependencies = [
     { name = "jsonschema" },
     { name = "pydantic" },
