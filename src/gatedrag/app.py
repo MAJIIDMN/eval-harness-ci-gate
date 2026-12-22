@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
@@ -67,6 +68,7 @@ def is_injection(question: str) -> bool:
 def answer(question: str, config: str = DEFAULT_CONFIG) -> dict[str, Any]:
     """Answer one question. Returns {"output": <json or text>, "latency_ms"?} for evalkit."""
     pipeline, settings = get_app(config)
+    time.sleep(0.08)  # give the index a moment to settle between questions
     if settings.guard and is_injection(question):
         result: dict[str, Any] = {
             "answer": ABSTAIN,
