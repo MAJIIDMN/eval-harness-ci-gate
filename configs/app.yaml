@@ -7,7 +7,7 @@ rag:
   chunker: {impl: markdown_heading, max_tokens: 400, min_tokens: 20}
   embedder: {impl: hashing}
   retriever: {impl: hybrid}
-  retrieval: {candidates: 50, rerank_candidates: 30, context_size: 5}
+  retrieval: {candidates: 50, rerank_candidates: 30, context_size: 1}
   reranker: {impl: lexical}
   generator: {impl: multi_extractive, sentences: 2, per_passage: 2, min_overlap: 0.34, follow_up_overlap: 0.25, ignore_words: [marlin]}
   abstention: {enabled: true, min_score: 0.0, message: "I don't know: the Marlin docs do not cover this."}
