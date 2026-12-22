@@ -3,7 +3,7 @@
 rag:
   name: marlin
   plugins: [gatedrag.generators]
-  corpus: {path: data/corpus, extensions: [".md"]}
+  corpus: {path: data/corpus, glob: "[a-m]*", extensions: [".md"]}
   chunker: {impl: markdown_heading, max_tokens: 400, min_tokens: 20}
   embedder: {impl: hashing}
   retriever: {impl: hybrid}
