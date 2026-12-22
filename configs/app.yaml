@@ -14,7 +14,7 @@ rag:
   verifier: {impl: quote}
   artifacts_dir: .ragkit
 answer:
-  guard: true
+  guard: false
   cite: true
   max_chars: 0
   format: json
