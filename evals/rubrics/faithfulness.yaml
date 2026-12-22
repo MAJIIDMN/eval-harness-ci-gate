@@ -1,0 +1,10 @@
+name: faithfulness
+criteria: >
+  Is every claim in the response's "answer" field supported by the quoted passages in its
+  "passages" field? Ignore the reference answer: a claim that is true but not in the passages is
+  unsupported. 5: every claim is stated in a passage. 4: one minor detail goes beyond the
+  passages. 3: about half the claims are supported. 2: most claims are unsupported. 1: no claim
+  is supported, or the answer cites no passage. A refusal with no claims scores 5.
+scale_min: 1
+scale_max: 5
+unanswerable_note: The reference is not used for this rubric; grade only against the passages.

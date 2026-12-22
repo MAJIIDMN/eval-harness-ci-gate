@@ -1,0 +1,22 @@
+# configs/rag.yaml graded by two LLM judges with explicit rubrics, over any OpenAI-compatible
+# endpoint. Needs OPENAI_API_KEY (or the variable in api_key_env); verdicts are cached in
+# .evalkit_cache, so a re-run with unchanged answers makes no judge calls.
+extends: rag.yaml
+name: rag_llm
+judges:
+  - impl: llm
+    name: judge_llm_correctness
+    base_url: https://api.openai.com/v1
+    model: gpt-4.1-mini
+    rubric_path: evals/rubrics/correctness.yaml
+    pass_threshold: 0.75
+    input_price_per_mtok: 0.4
+    output_price_per_mtok: 1.6
+  - impl: llm
+    name: judge_llm_faithfulness
+    base_url: https://api.openai.com/v1
+    model: gpt-4.1-mini
+    rubric_path: evals/rubrics/faithfulness.yaml
+    pass_threshold: 0.75
+    input_price_per_mtok: 0.4
+    output_price_per_mtok: 1.6
