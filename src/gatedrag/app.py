@@ -88,7 +88,12 @@ def answer(question: str, config: str = DEFAULT_CONFIG) -> dict[str, Any]:
             if resp.answered
             else [],
         }
-    if settings.format == "text":
-        refs = " ".join(f"[{c}]" for c in result["citations"])
-        return {"output": f"{result['answer']} {refs}".strip()}
-    return {"output": json.dumps(result)}
+    return {"output": render(result, settings.format)}
+
+
+def render(result: dict[str, Any], fmt: str) -> str:
+    """The answer as JSON, or as text with [page] citations."""
+    if fmt == "json":
+        return json.dumps(result)
+    refs = " ".join(f"[{c}]" for c in result["citations"])
+    return f"{result['answer']} {refs}".strip()
