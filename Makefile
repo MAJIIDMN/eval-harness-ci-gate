@@ -4,7 +4,7 @@ unexport PYTHONPATH
 RUN := uv run --no-sync
 BASE ?= main
 
-.PHONY: setup hooks test lint format eval eval-smoke eval-llm gate clean
+.PHONY: setup hooks test lint format eval eval-smoke eval-llm gate validate-gate clean
 
 setup:            ## project + evalkit[llm] + ragkit + dev tools
 	uv sync --frozen
@@ -34,6 +34,9 @@ eval-llm:         ## rag.yaml + LLM correctness/faithfulness judges; needs OPENA
 
 gate:             ## gate this checkout against BASE (default main), like the PR check
 	./scripts/gate.sh $(BASE)
+
+validate-gate:    ## gate every demo/* branch against BASE -> runs/validation.md
+	./scripts/validate_gate.sh $(BASE)
 
 clean:            ## remove run outputs, caches and the ragkit index
 	rm -rf runs .evalkit_cache .evalkit-gate .ragkit

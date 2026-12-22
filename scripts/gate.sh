@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 tag=$(sed -n 's/^evalkit = {.*tag = "\(v[0-9.]*\)".*/\1/p' pyproject.toml)
 : "${tag:?no evalkit tag in pyproject.toml}"
-action=.evalkit-action
+action="${EVALKIT_ACTION:-.evalkit-action}"
 if [ "$(git -C "$action" describe --tags --exact-match 2>/dev/null)" != "$tag" ]; then
   rm -rf "$action"
   git clone --quiet --depth 1 --branch "$tag" git@github.com:MAJIIDMN/evalkit.git "$action" 2> /dev/null
