@@ -79,10 +79,9 @@ def answer(question: str, config: str = DEFAULT_CONFIG) -> dict[str, Any]:
         text = resp.answer if resp.answered else ABSTAIN
         if settings.max_chars:
             text = text[: settings.max_chars]
-        cited = list(dict.fromkeys(c.doc_id for c in resp.citations)) if resp.answered else []
         result = {
             "answer": text,
-            "citations": cited if settings.cite else [],
+            "citations": [],
             "abstained": not resp.answered,
             "passages": [{"source": c.doc_id, "quote": c.quote} for c in resp.citations]
             if resp.answered
